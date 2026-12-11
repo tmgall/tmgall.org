@@ -1,17 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { profile } from './data/siteContent'
 import AboutPage from './pages/About'
 import ContactPage from './pages/Contact'
 import ExperiencePage from './pages/Experience'
+import GamesPage from './pages/Games'
 import HomePage from './pages/Home'
 import NotFoundPage from './pages/NotFound'
 import ProjectsPage from './pages/Projects'
+
+// Games pull in map data and libraries, so they load only when opened.
+const CountriesGame = lazy(() => import('./games/countries/CountriesGame'))
 
 const routes = {
   '/': HomePage,
   '/about': AboutPage,
   '/experience': ExperiencePage,
   '/projects': ProjectsPage,
+  '/games': GamesPage,
+  '/games/countries': CountriesGame,
   '/contact': ContactPage,
 }
 
@@ -20,6 +26,7 @@ const navItems = [
   { path: '/about', label: 'About' },
   { path: '/experience', label: 'Experience' },
   { path: '/projects', label: 'Projects' },
+  { path: '/games', label: 'Games' },
   { path: '/contact', label: 'Contact' },
 ]
 
@@ -112,7 +119,9 @@ function App() {
               <li key={item.path}>
                 <a
                   href={item.path}
-                  className={path === item.path ? 'active' : ''}
+                  className={
+                    path === item.path || (item.path !== '/' && path.startsWith(`${item.path}/`)) ? 'active' : ''
+                  }
                   onClick={(event) => navigate(event, item.path)}
                 >
                   {item.label}
@@ -124,7 +133,9 @@ function App() {
       </nav>
 
       <main className="page-main">
-        <CurrentPage onNavigate={navigate} />
+        <Suspense fallback={<div className="container page-loading">Loading…</div>}>
+          <CurrentPage onNavigate={navigate} />
+        </Suspense>
       </main>
 
       <footer>
